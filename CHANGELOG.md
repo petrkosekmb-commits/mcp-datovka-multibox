@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 Multibox
+
+- Před uložením návrhu se kontrolují duplicitní a nejednoznačné názvy příloh. Porovnání zohledňuje velikost písmen i různé zápisy diakritiky.
+- Text zprávy obsadí jednu z 50 místních pozic a vyhradí název text-zpravy.txt. Přílohy a text smějí dohromady zabrat nejvýše 20 MiB.
+
 ## 0.2.0 Multibox
 
 - Soukroma konfigurace mimo repozitar, hesla v systemovem ulozisti.

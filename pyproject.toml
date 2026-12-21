@@ -1,6 +1,6 @@
 [project]
 name = "mcp-datovka-multibox"
-version = "0.2.0"
+version = "0.2.1"
 description = "MCP server for Czech ISDS (datove schranky) - read, send, and manage data messages across multiple data boxes"
 requires-python = ">=3.11"
 # Licence se uvadi JEN takhle (PEP 639). Klasifikator

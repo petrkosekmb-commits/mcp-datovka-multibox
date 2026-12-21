@@ -64,9 +64,12 @@ def register_tools(mcp: FastMCP):
         items = json.loads(files)
         if not isinstance(items, list):
             raise ValueError("files musi byt JSON seznam.")
+        drafts.check_count(body, items)
         normalized = []
-        total = 0
+        total = len(body.encode("utf-8"))
         for item in items:
+            if not isinstance(item, dict):
+                raise ValueError("Priloha musi byt objekt.")
             if "file_path" in item:
                 if set(item) - {"file_path", "filename", "mime_type"}:
                     raise ValueError("file_path nelze kombinovat s content_base64.")

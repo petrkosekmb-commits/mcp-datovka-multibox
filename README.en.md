@@ -12,7 +12,7 @@ review of the exact draft in a local window. The connector only uses accounts
 you configure and their existing permissions.
 
 Based on [Sensio-cz/mcp-datovka](https://github.com/Sensio-cz/mcp-datovka).
-See [UPSTREAM.md](UPSTREAM.md) for provenance. Version 0.2.0 has passed offline
+See [UPSTREAM.md](UPSTREAM.md) for provenance. Version 0.2.1 has passed offline
 tests; access to real ISDS accounts has not yet been verified. Start with the
 ISDS test environment before production use.
 

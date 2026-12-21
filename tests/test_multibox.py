@@ -200,3 +200,30 @@ def test_file_snapshot_survives_original_change(tmp_path):
     with drafts.database() as db:
         row = db.execute("SELECT payload FROM drafts").fetchone()
     assert base64.b64decode(json.loads(row["payload"])["files"][0]["content_base64"]) == b"Original"
+
+
+def attachment(name):
+    return {"filename": name, "mime_type": "text/plain", "content_base64": "QQ=="}
+
+
+@pytest.mark.parametrize("names", [["a.txt", "A.txt"], ["e\u0301.txt", "é.txt"],
+                                    ["Text-Zpravy.txt"], ["test.txt."], ["test\r.txt"], [123]])
+def test_ambiguous_names_rejected_before_persistence(names):
+    with pytest.raises(ValueError):
+        drafts.prepare("osobni", "def5678", "Test", "Text", [attachment(n) for n in names])
+    with drafts.database() as db:
+        assert db.execute("SELECT COUNT(*) FROM drafts").fetchone()[0] == 0
+
+
+def test_body_uses_one_attachment_slot_and_reserves_name_only_when_present():
+    files = [attachment(f"{i}.txt") for i in range(50)]
+    with pytest.raises(ValueError, match="50"):
+        drafts.prepare("osobni", "def5678", "Test", "Text", files)
+    assert len(drafts.prepare("osobni", "def5678", "Test", "", files)["message"]["files"]) == 50
+    assert drafts.prepare("osobni", "def5678", "Test", "", [attachment("text-zpravy.txt")])
+
+
+def test_combined_content_limit(monkeypatch):
+    monkeypatch.setattr(drafts, "MAX_BYTES", 2)
+    with pytest.raises(ValueError, match="limit"):
+        drafts.prepare("osobni", "def5678", "Test", "ž", [attachment("a.txt")])

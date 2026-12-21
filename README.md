@@ -23,7 +23,7 @@ používání. Původní projekt vytvořilo Sensio.cz; odkaz podporuje tuto odvo
 Místní MCP konektor pro více českých datových schránek. Odvozeno z projektu
 [Sensio-cz/mcp-datovka](https://github.com/Sensio-cz/mcp-datovka), viz [UPSTREAM.md](UPSTREAM.md).
 
-Verze 0.2.0 je základ připravený pro doplnění vlastních účtů. Offline testy
+Verze 0.2.1 je základ připravený pro doplnění vlastních účtů. Offline testy
 ověřují ochrany a sestavení SOAP požadavků. Funkčnost s opravdovými schránkami
 zatím nebyla ověřena. Před ostrým provozem proveďte zkoušku v testovacím ISDS.
 

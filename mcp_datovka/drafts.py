@@ -6,6 +6,7 @@ import re
 import secrets
 import sqlite3
 import time
+import unicodedata
 from contextlib import contextmanager
 from .config import private_dir, get_box
 
@@ -30,6 +31,12 @@ def digest(payload: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def check_count(body: str, files: list) -> None:
+    # ISDS receives the text as a separate attachment.
+    if len(files) + int(bool(body)) > 50:
+        raise ValueError("Mistni limit je 50 priloh vcetne textu zpravy.")
+
+
 def prepare(alias: str, recipient: str, subject: str, body: str = "", files: list | None = None) -> dict:
     box = get_box(alias)
     if not re.fullmatch(r"[a-z0-9]{7}", recipient):
@@ -40,19 +47,28 @@ def prepare(alias: str, recipient: str, subject: str, body: str = "", files: lis
         raise ValueError("Zprava musi obsahovat text nebo prilohu.")
     if files is not None and not isinstance(files, list):
         raise ValueError("Prilohy musi byt seznam.")
+    check_count(body, files or [])
+    names = {"text-zpravy.txt"} if body else set()
     checked, size = [], len(body.encode("utf-8"))
     for f in files or []:
         if not isinstance(f, dict) or set(f) != {"filename", "mime_type", "content_base64"}:
             raise ValueError("Priloha vyzaduje filename, mime_type a content_base64.")
         name = f["filename"]
-        if not name or len(name) > 200 or any(c in name for c in '/\\:\x00') or name in {".", ".."}:
+        if (not isinstance(name, str) or not name.strip() or len(name) > 200
+                or name.endswith((".", " ")) or any(c in '/\\:' or ord(c) < 32 for c in name)):
             raise ValueError("Neplatny nazev prilohy.")
-        if len(f["content_base64"]) > MAX_BYTES * 4 // 3 + 4:
+        key = unicodedata.normalize("NFC", name).casefold()
+        if key in names:
+            raise ValueError("Duplicitni nazev prilohy nebo kolize s textem zpravy.")
+        names.add(key)
+        if not isinstance(f["content_base64"], str) or len(f["content_base64"]) > MAX_BYTES * 4 // 3 + 4:
             raise ValueError("Priloha presahuje mistni limit.")
         raw = base64.b64decode(f["content_base64"], validate=True)
         size += len(raw)
+        if size > MAX_BYTES:
+            raise ValueError("Mistni limit je 20 MiB.")
         checked.append(dict(f))
-    if size > MAX_BYTES or len(checked) > 50:
+    if size > MAX_BYTES:
         raise ValueError("Mistni limit je 20 MiB a 50 priloh.")
     data = {"alias": box.alias, "box_id": box.box_id, "username": box.username,
             "environment": box.environment, "recipient": recipient,
